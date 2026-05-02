@@ -1,33 +1,22 @@
-import { Multer } from "multer";
-import { Request, Response } from "express";
-import { product } from "../models/Product.model";
+import { Response, Request } from "express";
 import { UploadToCloudinary } from "../config/UploadToCloudinary";
+import { products } from "../models/Product.model";
 
 
 
 export async function CreateProduct(req: Request, res: Response) {
     try {
-        const { name } = req.body
-        const ProductImg = req.files as Express.Multer.File[]
-
-        if (ProductImg.length === 0 || !ProductImg) {
-            res.status(400).json({ error: "Img is requied" })
+        const files = req.files as Express.Multer.File[]
+        if (!files || files.length === 0) {
+            res.status(400).json("files are required")
         }
+        const UplaodProductImgTOCloudinary = await Promise.all(files.map(((file)=>(UploadToCloudinary(file.buffer)))))
 
-
-        const uploadArrayImg = await Promise.all(ProductImg.map((file) => (
-            UploadToCloudinary(file.buffer)
-        )))
-
-        const CreateProduct = await product.create({
+        const CreateProduct = await products.create({
             name,
-            ProductImg: uploadArrayImg
+            Img:UploadToCloudinary
         })
-
-        res.status(201).json({ data: CreateProduct, message: "Product Created Successfully" })
-
     } catch (error) {
         console.log(error)
-        res.status(500).json({ error: "Internal server error" })
     }
 }

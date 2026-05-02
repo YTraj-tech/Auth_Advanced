@@ -1,62 +1,57 @@
-import React, { useEffect } from 'react'
+import React from 'react'
 import { useState } from 'react'
 
 const App = () => {
-  const [form, setForm] = useState({
-    name: '',
-    PrevImg: [] as string[],
-    img: [] as File[]
+
+  interface Iproduct {
+    name: string,
+    images: File[]
+  }
+
+  const [from, setfrom] = useState<Iproduct>({
+    name: "",
+    images: []
   })
 
+  const [prevImg, setPrevImg] = useState<string[]>([])
 
-
-  const handelImgChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+  const handelChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     const { name, value, files } = e.target
-
-    if (name === "productImg") {
-      if (e.target.files?.length === 0 || !e.target.files) {
-        console.log('file is required')
+    if (name === 'ProductsImg') {
+      if (!files || files?.length === 0) {
+        console.log("please select the file")
         return
       }
-
-      const ProductImages = Array.from(e.target.files)
-      const ProductsURL = ProductImages.map((file) => (
-        URL.createObjectURL(file)
-      ))
-      setForm((prev) => ({
+      const ProductImages = Array.from(files)
+      const ImgUrl = ProductImages.map((file) => URL.createObjectURL(file))
+      setPrevImg(ImgUrl);
+      setfrom((prev) => ({
         ...prev,
-        img: ProductImages,
-        PrevImg: ProductsURL
-      }))
-
-
-    }
-    else {
-      setForm((prev) => ({
-        ...prev,
-        [name]: value
+        [name]: ProductImages
       }))
     }
   }
 
-
-  useEffect(() => {
-    return () => {
-      form.PrevImg.forEach((file) => URL.revokeObjectURL(file))
-    }
-  }, [form.PrevImg])
-
-  const handelSubmit = (e: React.FormEvent<HTMLFormElement>) => {
+  const handelSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault()
     const formData = new FormData()
-    
-     
+    from.images.forEach((file) => formData.append("images", file))
+    formData.append("name", from.name)
+    const response = await fetch('/api/createproduct', {
+      method: "POST",
+      body: formData
+    })
+
+    const data = await response.json()
+    console.log(data)
   }
-
-
   return (
     <div>
-
+      <form onSubmit={handelSubmit}>
+        <input type="text" onChange={handelChange} name='name' value={from.name} />
+        <input type="file" onChange={handelChange} name='images'  multiple />
+        <button type='submit' >Submit</button>
+      </form>
     </div>
   )
 }

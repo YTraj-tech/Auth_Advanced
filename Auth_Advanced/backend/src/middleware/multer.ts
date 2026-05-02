@@ -2,10 +2,9 @@ import multer from "multer";
 
 const storage = multer.memoryStorage()
 
-export const uploded = multer({
+export const uploader = multer({
     storage,
-    limits:{
-        fileSize:5*1024*1024,
-        files:5
+    limits: {
+        fileSize: 5 * 1024 * 1024
     }
 })

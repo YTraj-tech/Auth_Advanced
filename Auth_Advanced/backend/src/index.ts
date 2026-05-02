@@ -3,7 +3,9 @@ import dotenv from "dotenv";
 import { connectDB } from "./config/connectDB";
 import cookieParser from "cookie-parser";
 import productRouter from "./routes/product.route";
-import { errorHandler } from "./middleware/error.middelware";
+import { errorHandler } from "./middleware/errorHandler";
+
+
 
 dotenv.config();
 
